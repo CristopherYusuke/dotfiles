@@ -36,7 +36,6 @@ hl.monitor({
 	position = "0x0",
 	scale = 1,
 	bitdepth = 10,
-	cm = "hdr",
 	sdrbrightness = 1,
 	sdrsaturation = 1.0,
 	vrr = true,
@@ -49,7 +48,6 @@ hl.monitor({
 	position = "3840x0",
 	scale = 2,
 	bitdepth = 10,
-	cm = "hdr",
 	sdrbrightness = 1.2,
 	sdrsaturation = 1.0,
 })
@@ -66,7 +64,9 @@ hl.on("hyprland.start", function()
 		"hyprpaper",
 		"hypridle",
 		"/usr/lib/hyprpolkitagent/hyprpolkitagent",
-		"env LD_PRELOAD=/usr/lib32/libextest.so steam",
+		-- extest: fixes invisible cursor when Steam Input drives the pointer on Wayland
+		-- needs BOTH libs (ld.so picks the matching ELF class per process)
+		"env LD_PRELOAD=/usr/lib/libextest.so:/usr/lib32/libextest.so steam",
 	}
 	for _, app in ipairs(apps) do
 		hl.exec_cmd(app)
@@ -262,11 +262,7 @@ hl.bind("CTRL + SHIFT + S", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | swappy -f
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ +10%"), { locked = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("pactl set-sink-volume @DEFAULT_SINK@ -10%"), { locked = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("pactl set-sink-mute @DEFAULT_SINK@ toggle"), { locked = true })
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOURCE@ toggle"),
-	{ locked = true }
-)
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("pactl set-source-mute @DEFAULT_SOURCE@ toggle"), { locked = true })
 
 -- Focus
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -374,7 +370,7 @@ hl.bind(mainMod .. " + tab", hl.dsp.group.next())
 hl.bind(secondMod .. " + tab", hl.dsp.group.prev())
 
 -- Lock a group to prevent other windows from accidentally merging into it
-hl.bind(mainMod .. " + L", hl.dsp.group.lock_active({ action = "toggle" }))
+hl.bind(mainMod .. " + L", hl.dsp.group.lock({ action = "toggle" }))
 
 -- Start a submap called "groupManager".
 hl.bind(fourthMod .. " + G", hl.dsp.submap("group"))
