@@ -28,28 +28,30 @@ local fileManager = "yazi"
 -- MONITORS
 -- ==================
 
--- LG TV SSCR2 — 72" 4K @ 119.88Hz HDR (principal)
-
+-- Samsung QCQ90S (HDMI-A-1, TV) — 4K @ 120Hz
 hl.monitor({
 	output = "HDMI-A-1",
-	mode = "3840x2160@120",
-	position = "0x0",
-	scale = 1,
+	mode = "3840x2160@119.88",
+	position = "2560x0",
+	scale = 2,
 	bitdepth = 10,
 	sdrbrightness = 1,
 	sdrsaturation = 1.0,
+	cm = "hdr",
 	vrr = true,
 })
 
--- Samsung QCQ90S (DP-1)
+-- MSI MPG321UX (DP-1, principal) — 4K @ 240Hz
 hl.monitor({
 	output = "DP-1",
-	mode = "3840x2160@143.86",
-	position = "3840x0",
-	scale = 2,
+	mode = "3840x2160@239.99",
+	position = "0x0",
+	scale = 1.5,
 	bitdepth = 10,
 	sdrbrightness = 1.2,
 	sdrsaturation = 1.0,
+	cm = "hdr",
+	vrr = true,
 })
 
 -- ==================
@@ -245,14 +247,24 @@ hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(secondMod .. " + l", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(secondMod .. " + R", hl.dsp.exec_cmd("hyprctl reload"))
 
--- Monitor toggle (DP-1 TV, couch gaming)
+-- Monitor toggle (HDMI-A-1 = Samsung QCQ90S TV, couch gaming)
+-- Audio sinks are referenced by name; the NVIDIA HDA PCMs are mapped per connector:
+--   pro-output-7 -> HDMI-A-1 (QCQ90S)
+--   pro-output-3 -> DP-1 (MPG321UX)
+--   HiFi__SPDIF__sink -> USB S/PDIF (desk)
+-- Verify with `wpctl status` after plugging/unplugging displays.
 hl.bind(
 	secondMod .. " + T",
 	hl.dsp.exec_cmd(
-		'hyprctl keyword monitor "DP-1, 3840x2160@143.86, 3840x0, 2, bitdepth, 10, cm, hdr" && wpctl set-default 54'
+		'hyprctl keyword monitor "HDMI-A-1, 3840x2160@119.88, 2560x0, 2, bitdepth, 10, cm, hdr, vrr, 1" && wpctl set-default alsa_output.pci-0000_01_00.1.pro-output-7'
 	)
 )
-hl.bind(secondMod .. " + D", hl.dsp.exec_cmd('hyprctl keyword monitor "DP-1, disable" && wpctl set-default 55'))
+hl.bind(
+	secondMod .. " + D",
+	hl.dsp.exec_cmd(
+		'hyprctl keyword monitor "HDMI-A-1, disable" && wpctl set-default alsa_output.usb-Generic_USB_Audio-00.HiFi__SPDIF__sink'
+	)
+)
 
 -- Screenshots
 hl.bind("SUPER + CTRL + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m window"))
@@ -284,9 +296,9 @@ hl.bind(thirdMod .. " + right", hl.dsp.focus({ workspace = "+1" }))
 hl.bind(fourthMod .. " + left", hl.dsp.window.move({ workspace = "-1" }))
 hl.bind(fourthMod .. " + right", hl.dsp.window.move({ workspace = "+1" }))
 
--- Move monitor
-hl.bind(fifthMod .. " + left", hl.dsp.focus({ monitor = "HDMI-A-1" }))
-hl.bind(fifthMod .. " + right", hl.dsp.focus({ monitor = "DP-1" }))
+-- Move monitor (layout: DP-1 at 0x0 on the left, HDMI-A-1 at 2560x0 on the right)
+hl.bind(fifthMod .. " + left", hl.dsp.focus({ monitor = "DP-1" }))
+hl.bind(fifthMod .. " + right", hl.dsp.focus({ monitor = "HDMI-A-1" }))
 
 -- Resize submap
 -- Switch to a submap called `resize`.
@@ -305,7 +317,7 @@ hl.define_submap("resize", function()
 	hl.bind("return", hl.dsp.submap("reset"))
 end)
 
--- Workspaces 1-9 (LG)
+-- Workspaces 1-9 (MSI, principal)
 for i = 1, 9 do
 	local key = tostring(i)
 	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
@@ -315,7 +327,7 @@ end
 hl.bind(mainMod .. " + 0", hl.dsp.focus({ workspace = 1 }))
 hl.bind(secondMod .. " + 0", hl.dsp.window.move({ workspace = 10 }))
 
--- Workspaces Samsung (F1-F3)
+-- Workspaces 10-12 (TV, F1-F3)
 hl.bind(mainMod .. " + F1", hl.dsp.focus({ workspace = 10 }))
 hl.bind(mainMod .. " + F2", hl.dsp.focus({ workspace = 11 }))
 hl.bind(mainMod .. " + F3", hl.dsp.focus({ workspace = 12 }))
@@ -329,20 +341,20 @@ hl.bind(secondMod .. " + F3", hl.dsp.window.move({ workspace = 12 }))
 -- WORKSPACES
 -- ==================
 
--- LG (principal) — workspaces 1-9
+-- MSI (principal) — workspaces 1-9
 for i = 1, 9 do
 	hl.workspace_rule({
 		workspace = tostring(i),
-		monitor = "HDMI-A-1",
+		monitor = "DP-1",
 		default = (i == 1),
 	})
 end
 
--- Samsung (couch) — workspaces 10-12
+-- Samsung QCQ90S (couch/TV) — workspaces 10-12
 for i = 10, 12 do
 	hl.workspace_rule({
 		workspace = tostring(i),
-		monitor = "DP-1",
+		monitor = "HDMI-A-1",
 	})
 end
 

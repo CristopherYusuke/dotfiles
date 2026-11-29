@@ -80,7 +80,7 @@ dotfiles/
 
 ## Notable Details
 
-- **Dual 4K HDR monitors** — HDMI-A-1 (LG, 120Hz) and DP-1 (Samsung, 144Hz), different scales, separate workspace sets (1–9 / 10–12).
+- **Dual 4K HDR monitors** — DP-1 (MSI MPG321UX OLED, 240Hz, principal) and HDMI-A-1 (Samsung QCQ90S TV, 120Hz), different scales, separate workspace sets (1–9 / 10–12).
 - **NVIDIA HDMI audio** — WirePlumber rule to keep both HDMI audio outputs active simultaneously.
 - **Neovim** — LSP via Mason, autocompletion with nvim-cmp, formatting on save, Telescope, LazyGit, and OpenCode AI integration.
 - **Fish + Yazi** — Custom `y` function that changes the shell's working directory when exiting Yazi.
