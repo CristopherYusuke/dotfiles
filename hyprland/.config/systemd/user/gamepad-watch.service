@@ -1,0 +1,14 @@
+[Unit]
+Description=Watch joystick/gamepad activity for hypridle
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/gamepad-watch.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

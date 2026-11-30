@@ -1,5 +1,5 @@
 -- ============================================================
--- Hyprland 0.55 Lua Config — cristopher@cachyos-pc
+-- Hyprland 0.57 Lua Config — cristopher@cachyos-pc
 -- Converted from hyprland.conf + improvements
 -- ============================================================
 
@@ -28,19 +28,6 @@ local fileManager = "yazi"
 -- MONITORS
 -- ==================
 
--- Samsung QCQ90S (HDMI-A-1, TV) — 4K @ 120Hz
-hl.monitor({
-	output = "HDMI-A-1",
-	mode = "3840x2160@119.88",
-	position = "2560x0",
-	scale = 2,
-	bitdepth = 10,
-	sdrbrightness = 1,
-	sdrsaturation = 1.0,
-	cm = "hdr",
-	vrr = true,
-})
-
 -- MSI MPG321UX (DP-1, principal) — 4K @ 240Hz
 hl.monitor({
 	output = "DP-1",
@@ -54,20 +41,40 @@ hl.monitor({
 	vrr = true,
 })
 
+-- Samsung QCQ90S (HDMI-A-1, TV) — 4K @ 120Hz
+hl.monitor({
+	output = "HDMI-A-1",
+	mode = "3840x2160@119.88",
+	position = "2560x0",
+	scale = 2,
+	bitdepth = 10,
+	sdrbrightness = 1,
+	sdrsaturation = 1.0,
+	cm = "hdr",
+	vrr = true,
+})
+
 -- ==================
 -- AUTOSTART
 -- ==================
 
 hl.on("hyprland.start", function()
 	hl.exec_cmd("hyprctl setcursor catppuccin-mocha-dark-cursors 28")
+
+	-- XWayland reports monitors to X11 in connector order (HDMI-A-1 = ID 0), so
+	-- X11 apps (Steam, etc.) treat the TV as their primary screen. Force DP-1
+	-- (MSI) as the X11 primary monitor. Retry briefly in case XWayland is not up yet.
+	hl.exec_cmd("for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do xrandr --output DP-1 --primary 2>/dev/null && break; sleep 1; done")
+
+	-- NOTE: hypridle is intentionally NOT here — it is managed by the systemd
+	-- user service (~/.config/systemd/user/gamepad-watch.service sibling,
+	-- enabled at graphical-session.target). Starting it here too would run two
+	-- hypridle instances and fire every idle action twice.
 	local apps = {
 		"waybar",
 		"swaync",
 		"hyprpaper",
-		"hypridle",
 		"/usr/lib/hyprpolkitagent/hyprpolkitagent",
-		-- extest: fixes invisible cursor when Steam Input drives the pointer on Wayland
-		-- needs BOTH libs (ld.so picks the matching ELF class per process)
 		"env LD_PRELOAD=/usr/lib/libextest.so:/usr/lib32/libextest.so steam",
 	}
 	for _, app in ipairs(apps) do
@@ -161,6 +168,10 @@ hl.config({
 			active_border = { colors = { mocha.mauve, mocha.flamingo }, angle = 90 },
 			inactive_border = mocha.subtext0,
 		},
+	},
+
+	cursor = {
+		default_monitor = "DP-1",
 	},
 
 	decoration = {
@@ -297,8 +308,8 @@ hl.bind(fourthMod .. " + left", hl.dsp.window.move({ workspace = "-1" }))
 hl.bind(fourthMod .. " + right", hl.dsp.window.move({ workspace = "+1" }))
 
 -- Move monitor (layout: DP-1 at 0x0 on the left, HDMI-A-1 at 2560x0 on the right)
-hl.bind(fifthMod .. " + left", hl.dsp.focus({ monitor = "DP-1" }))
-hl.bind(fifthMod .. " + right", hl.dsp.focus({ monitor = "HDMI-A-1" }))
+hl.bind(fifthMod .. " + right ", hl.dsp.focus({ monitor = "DP-1" }))
+hl.bind(fifthMod .. " + left ", hl.dsp.focus({ monitor = "HDMI-A-1" }))
 
 -- Resize submap
 -- Switch to a submap called `resize`.
@@ -408,6 +419,14 @@ end)
 -- WINDOW RULES
 -- ==================
 
+-- Steam is XWayland and would otherwise open on the X11 primary (TV) when the
+-- TV is enumerated as monitor ID 0. Pin it to the MSI monitor (DP-1).
+hl.window_rule({
+	name = "steam-on-main",
+	match = { class = "steam" },
+	monitor = "DP-1",
+})
+
 hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.
 	name = "suppress-maximize-events",
@@ -438,11 +457,24 @@ hl.window_rule({
 	float = true,
 })
 
+-- Inhibit idle while any *real* fullscreen window is visible (covers games
+-- and video players running in exclusive/borderless-fullscreen).
 hl.window_rule({
 	name = "inhibit-idle-fullscreen",
 	match = { fullscreen = true },
 	idle_inhibit = "fullscreen",
 })
+
+-- Borderless/windowed games do NOT match `fullscreen = true`, so add a
+-- per-game `idle_inhibit = "focus"` rule for anything you play in windowed
+-- mode (inhibits idle only while that window is focused). Replace the class
+-- regex with the game's `hyprctl clients` class value. Keep the gamepad
+-- watcher (gamepad-watch.service) as the generic safety net.
+-- hl.window_rule({
+-- 	name = "idle-inhibit-game-focus",
+-- 	match = { class = "^(eldenring|cs2|some-game-class)$" },
+-- 	idle_inhibit = "focus",
+-- })
 
 -- Kitty: delegate opacity to Hyprland so compositor blur applies
 hl.window_rule({
