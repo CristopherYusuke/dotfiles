@@ -35,7 +35,7 @@ hl.monitor({
 	position = "0x0",
 	scale = 1.5,
 	bitdepth = 10,
-	sdrbrightness = 1.2,
+	sdrbrightness = 1.5,
 	sdrsaturation = 1.0,
 	cm = "hdr",
 	vrr = true,
@@ -48,7 +48,7 @@ hl.monitor({
 	position = "2560x0",
 	scale = 2,
 	bitdepth = 10,
-	sdrbrightness = 1,
+	sdrbrightness = 1.2,
 	sdrsaturation = 1.0,
 	cm = "hdr",
 	vrr = true,
@@ -64,7 +64,9 @@ hl.on("hyprland.start", function()
 	-- XWayland reports monitors to X11 in connector order (HDMI-A-1 = ID 0), so
 	-- X11 apps (Steam, etc.) treat the TV as their primary screen. Force DP-1
 	-- (MSI) as the X11 primary monitor. Retry briefly in case XWayland is not up yet.
-	hl.exec_cmd("for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do xrandr --output DP-1 --primary 2>/dev/null && break; sleep 1; done")
+	hl.exec_cmd(
+		"for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do xrandr --output DP-1 --primary 2>/dev/null && break; sleep 1; done"
+	)
 
 	-- NOTE: hypridle is intentionally NOT here — it is managed by the systemd
 	-- user service (~/.config/systemd/user/gamepad-watch.service sibling,
@@ -183,12 +185,6 @@ hl.config({
 			passes = 2,
 			new_optimizations = true,
 		},
-		-- shadow = {
-		-- 	enabled = true,
-		-- 	range = 5,
-		-- 	render_power = 3,
-		-- 	color = "rgba(5e5c64ff)",
-		-- },
 	},
 
 	group = {
@@ -212,6 +208,11 @@ hl.config({
 	misc = {
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
+		-- Wake the displays on any key/mouse activity after DPMS off. Hyprland's
+		-- default is false for both, which leaves the screens black after a
+		-- manual `dpms off` until you can run `dpms on` (or restart Hyprland).
+		key_press_enables_dpms = true,
+		mouse_move_enables_dpms = true,
 	},
 
 	dwindle = {
@@ -459,11 +460,11 @@ hl.window_rule({
 
 -- Inhibit idle while any *real* fullscreen window is visible (covers games
 -- and video players running in exclusive/borderless-fullscreen).
-hl.window_rule({
-	name = "inhibit-idle-fullscreen",
-	match = { fullscreen = true },
-	idle_inhibit = "fullscreen",
-})
+-- hl.window_rule({
+-- 	name = "inhibit-idle-fullscreen",
+-- 	match = { fullscreen = true },
+-- 	idle_inhibit = "fullscreen",
+-- })
 
 -- Borderless/windowed games do NOT match `fullscreen = true`, so add a
 -- per-game `idle_inhibit = "focus"` rule for anything you play in windowed
