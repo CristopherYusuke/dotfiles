@@ -1,0 +1,14 @@
+[Unit]
+Description=Elephant (Walker data provider backend)
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+
+[Service]
+Type=simple
+ExecStart=elephant
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

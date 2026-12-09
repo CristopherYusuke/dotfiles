@@ -1,0 +1,70 @@
+# Walker — Catppuccin Mocha
+# This is a partial config: it's merged over Walker's built-in defaults,
+# so anything not listed here falls back to the default value.
+
+theme = "catppuccin-mocha"
+
+# UX
+close_when_open = true          # close walker when launched while already open
+click_to_close = true           # click outside to dismiss
+single_click_activation = true  # activate items with a single click
+keybind_symbols = true          # render keybind hints with symbols (⌃+⏎)
+
+# Placeholders shown in the input bar / empty result list
+[placeholders]
+"default" = { input = "Search…", list = "No results" }
+
+[providers]
+# Providers searched by default and when the query is empty
+default = [
+  "desktopapplications",
+  "calc",
+  "runner",
+  "websearch",
+  "files",
+  "symbols",
+  "clipboard",
+  "windows",
+]
+empty = ["desktopapplications"]
+
+# Prefixes to jump straight to a provider (same as upstream defaults)
+[[providers.prefixes]]
+prefix = ";"
+provider = "providerlist"
+
+[[providers.prefixes]]
+prefix = ">"
+provider = "runner"
+
+[[providers.prefixes]]
+prefix = "/"
+provider = "files"
+
+[[providers.prefixes]]
+prefix = "."
+provider = "symbols"
+
+[[providers.prefixes]]
+prefix = "!"
+provider = "todo"
+
+[[providers.prefixes]]
+prefix = "%"
+provider = "bookmarks"
+
+[[providers.prefixes]]
+prefix = "="
+provider = "calc"
+
+[[providers.prefixes]]
+prefix = "@"
+provider = "websearch"
+
+[[providers.prefixes]]
+prefix = ":"
+provider = "clipboard"
+
+[[providers.prefixes]]
+prefix = "$"
+provider = "windows"

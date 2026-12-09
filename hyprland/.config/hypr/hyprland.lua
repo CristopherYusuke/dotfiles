@@ -21,7 +21,8 @@ local thirdMod = "ALT + SUPER"
 local fourthMod = "CTRL + SUPER"
 local fifthMod = "SHIFT + CTRL"
 local terminal = "kitty"
-local menu = "wofi --show drun"
+local appLauncher = "walker --provider desktopapplications"
+local menu = "walker"
 local fileManager = "yazi"
 
 -- ==================
@@ -31,7 +32,7 @@ local fileManager = "yazi"
 -- MSI MPG321UX (DP-1, principal) — 4K @ 240Hz
 hl.monitor({
 	output = "DP-1",
-	mode = "3840x2160@239.99",
+	mode = "3840x2160@240",
 	position = "0x0",
 	scale = 1.5,
 	bitdepth = 10,
@@ -76,6 +77,7 @@ hl.on("hyprland.start", function()
 		"waybar",
 		"swaync",
 		"hyprpaper",
+		"walker --gapplication-service",
 		"/usr/lib/hyprpolkitagent/hyprpolkitagent",
 		"env LD_PRELOAD=/usr/lib/libextest.so:/usr/lib32/libextest.so steam",
 	}
@@ -243,7 +245,8 @@ hl.animation({ leaf = "borderangle", enabled = true, speed = 30, bezier = "linea
 
 -- Apps
 hl.bind(mainMod .. " + return", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(appLauncher))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("~/.config/bin/audio-input.sh"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + C", hl.dsp.window.kill())
