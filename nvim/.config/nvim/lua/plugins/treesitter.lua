@@ -31,10 +31,7 @@ return { -- Highlight, edit, and navigate code
 			"c_sharp",
 		})
 
-		-- 2. Turn on native auto-installation for missing filetypes
-		ts.auto_install = true
-
-		-- 3. Enable Native Neovim Tree-sitter Highlighting via Autocommands
+		-- 2. Enable Native Neovim Tree-sitter Highlighting via Autocommands
 		local ts_group = vim.api.nvim_create_augroup("NativeTreesitter", { clear = true })
 		vim.api.nvim_create_autocmd("FileType", {
 			group = ts_group,
@@ -57,7 +54,7 @@ return { -- Highlight, edit, and navigate code
 				-- Enable native tree-sitter indent logic, except for ignored types
 				local disabled_indents = { ruby = true, javascript = true, typescript = true, tsx = true }
 				if not disabled_indents[ft] then
-					vim.bo[args.buf].indentexpr = "v:lua.vim.treesitter.foldexpr()"
+					vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 				end
 			end,
 		})

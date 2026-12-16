@@ -1,6 +1,5 @@
 return {
 	"nvim-lualine/lualine.nvim",
-	dependenciers = { "nvim-tree/nvim-web-devicons" },
 	config = function()
 		local mode = {
 			"mode",

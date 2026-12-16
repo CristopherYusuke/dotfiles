@@ -14,6 +14,9 @@ return {
 		-- - The `ensure_installed` list works with mason-lspconfig to resolve LSP names like "lua_ls".
 		"WhoIsSethDaniel/mason-tool-installer.nvim",
 
+		-- Lua dev: proper types/completion for vim APIs + plugin code
+		{ "folke/lazydev.nvim", ft = "lua", opts = {} },
+
 		-- Useful status updates for LSP.
 		{
 			"j-hui/fidget.nvim",
@@ -64,14 +67,6 @@ return {
 				-- Fuzzy find all the symbols in your current workspace.
 				--  Similar to document symbols, except searches over your entire project.
 				map("<leader>ws", require("telescope.builtin").lsp_dynamic_workspace_symbols, "[W]orkspace [S]ymbols")
-
-				-- Rename the variable under your cursor.
-				--  Most Language Servers support renaming across files, etc.
-				map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
-
-				-- Execute a code action, usually your cursor needs to be on top of an error
-				-- or a suggestion from your LSP for this to activate.
-				map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction", { "n", "x" })
 
 				-- WARN: This is not Goto Definition, this is Goto Declaration.
 				--  For example, in C this would take you to the header.
@@ -146,10 +141,6 @@ return {
 							callSnippet = "Replace",
 						},
 						runtime = { version = "LuaJIT" },
-						workspace = {
-							checkThirdParty = false,
-							library = vim.api.nvim_get_runtime_file("", true),
-						},
 						diagnostics = {
 							globals = { "vim" },
 							disable = { "missing-fields" },
@@ -166,7 +157,6 @@ return {
 		local ensure_installed = vim.tbl_keys(servers or {})
 		vim.list_extend(ensure_installed, {
 			"stylua", -- Used to format Lua code
-			"eslint",
 		})
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 

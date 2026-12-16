@@ -24,7 +24,7 @@ return {
 							},
 							schema = {
 								model = {
-									default = "gemma4:12b",
+									default = "qwen27b-32k:latest",
 								},
 								num_ctx = {
 									default = 32768,
