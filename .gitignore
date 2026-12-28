@@ -1,0 +1,8 @@
+# Fish universal variables (stores set -U secrets & history)
+*fish_variables
+
+# Local secret files
+*secrets*
+*.env
+.env.*
+

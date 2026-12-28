@@ -14,6 +14,10 @@ set -gx QT_IM_MODULE cedilla
 set -Ux SYSTEMD_EDITOR vim
 set -Ux EDITOR vim
 
+if test -f ~/.secrets.fish
+    source ~/.secrets.fish
+end
+
 if status is-interactive
     # Input methods
 
