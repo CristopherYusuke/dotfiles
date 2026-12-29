@@ -7,8 +7,9 @@ source /usr/share/cachyos-fish-config/cachyos-config.fish
 #
 fish_vi_key_bindings
 
-set -gx GTK_IM_MODULE cedilla
-set -gx QT_IM_MODULE cedilla
+# Input method: rely on XCompose (~/.XCompose) so dead keys work as expected
+# (e.g. ' + c → ç). GTK reads ~/.XCompose by default; Qt needs the compose module.
+set -gx QT_IM_MODULE compose
 
 
 set -Ux SYSTEMD_EDITOR vim
