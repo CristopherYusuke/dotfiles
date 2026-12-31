@@ -32,4 +32,5 @@ require("lazy").setup({
 	require("plugins.surround"),
 	require("plugins.oil"),
 	require("plugins.lazygit"),
+	require("plugins.qol"),
 })

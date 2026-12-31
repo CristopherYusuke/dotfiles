@@ -34,8 +34,8 @@ vim.keymap.set("n", "<S-C-Right>", ":vertical resize +2<CR>", opts)
 -- buffers
 vim.keymap.set("n", "<Tab>", ":bnext<CR>", opts)
 vim.keymap.set("n", "<S-Tab>", ":bprevious<CR>", opts)
-vim.keymap.set("n", "<leader>x", ":bdelete!<CR>", opts)
-vim.keymap.set("n", "<leader>b", "<cmd> enew <CR>", opts)
+vim.keymap.set("n", "<leader>bx", ":bdelete!<CR>", opts)
+vim.keymap.set("n", "<leader>bn", "<cmd> enew <CR>", opts)
 
 -- window management
 vim.keymap.set("n", "<leader>v", "<C-w>v", opts)
@@ -47,7 +47,18 @@ vim.keymap.set("n", "<leader>xs", ":close<CR>", opts)
 vim.keymap.set("n", "<C-k>", ":wincmd k<CR>", opts)
 vim.keymap.set("n", "<C-j>", ":wincmd j<CR>", opts)
 vim.keymap.set("n", "<C-h>", ":wincmd h<CR>", opts)
-vim.keymap.set("n", "<C-l>", ":wincmd l<CR>", opts)
+
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+vim.keymap.set("n", "<C-l>", function()
+	local marks = vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 })
+	if #marks > 0 then
+		vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+		vim.cmd("nohlsearch | diffupdate")
+	else
+		vim.cmd("wincmd l")
+	end
+end, opts)
 
 -- tabs
 vim.keymap.set("n", "<leader>to", ":tabnew<CR>", opts)

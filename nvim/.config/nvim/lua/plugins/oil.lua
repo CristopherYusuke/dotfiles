@@ -3,6 +3,9 @@ return {
 	---@module 'oil'
 	---@type oil.SetupOpts
 	opts = {
+		win_options = {
+			signcolumn = "yes:2",
+		},
 		keymaps = {
 			["<C-h>"] = false,
 			["<C-l>"] = false,
